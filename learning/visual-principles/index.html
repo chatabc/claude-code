@@ -1,0 +1,773 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Claude Code 原理与设计理念</title>
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+        body {
+            font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, Oxygen, Ubuntu, Cantarell, sans-serif;
+            line-height: 1.6;
+            color: #333;
+            background-color: #f5f5f5;
+        }
+
+        .container {
+            max-width: 1200px;
+            margin: 0 auto;
+            padding: 0 20px;
+        }
+
+        /* 导航栏 */
+        .header {
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            color: white;
+            padding: 1rem 0;
+            position: sticky;
+            top: 0;
+            z-index: 1000;
+            box-shadow: 0 2px 10px rgba(0,0,0,0.1);
+        }
+
+        .nav {
+            display: flex;
+            gap: 2rem;
+            margin-top: 1rem;
+        }
+
+        .nav a {
+            color: white;
+            text-decoration: none;
+            font-weight: 500;
+            transition: all 0.3s ease;
+            padding: 0.5rem 1rem;
+            border-radius: 4px;
+        }
+
+        .nav a:hover {
+            background: rgba(255,255,255,0.2);
+        }
+
+        /* 英雄区 */
+        .hero {
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            color: white;
+            padding: 4rem 0;
+            text-align: center;
+        }
+
+        .hero-content h2 {
+            font-size: 2.5rem;
+            margin-bottom: 1rem;
+            font-weight: 700;
+        }
+
+        .hero-content p {
+            font-size: 1.2rem;
+            margin-bottom: 2rem;
+            opacity: 0.9;
+        }
+
+        .btn {
+            background: white;
+            color: #667eea;
+            padding: 0.8rem 2rem;
+            border: none;
+            border-radius: 4px;
+            font-weight: 600;
+            cursor: pointer;
+            transition: all 0.3s ease;
+            text-decoration: none;
+            display: inline-block;
+        }
+
+        .btn:hover {
+            transform: translateY(-2px);
+            box-shadow: 0 4px 12px rgba(0,0,0,0.15);
+        }
+
+        /* 通用部分样式 */
+        .section {
+            padding: 4rem 0;
+        }
+
+        .section:nth-child(even) {
+            background: white;
+        }
+
+        .section h2 {
+            font-size: 2rem;
+            margin-bottom: 1.5rem;
+            text-align: center;
+            color: #333;
+        }
+
+        .section p {
+            text-align: center;
+            margin-bottom: 3rem;
+            color: #666;
+            max-width: 800px;
+            margin-left: auto;
+            margin-right: auto;
+        }
+
+        /* 设计理念卡片 */
+        .principles-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(250px, 1fr));
+            gap: 2rem;
+            margin-top: 2rem;
+        }
+
+        .principle-card {
+            background: white;
+            padding: 2rem;
+            border-radius: 8px;
+            box-shadow: 0 4px 12px rgba(0,0,0,0.1);
+            transition: all 0.3s ease;
+        }
+
+        .principle-card:hover {
+            transform: translateY(-5px);
+            box-shadow: 0 8px 24px rgba(0,0,0,0.15);
+        }
+
+        .principle-card h3 {
+            color: #667eea;
+            margin-bottom: 1rem;
+            font-size: 1.2rem;
+        }
+
+        .principle-card ul {
+            list-style: none;
+        }
+
+        .principle-card li {
+            margin-bottom: 0.5rem;
+            padding-left: 1.5rem;
+            position: relative;
+        }
+
+        .principle-card li::before {
+            content: "•";
+            color: #667eea;
+            font-weight: bold;
+            position: absolute;
+            left: 0;
+        }
+
+        /* 核心原理演示 */
+        .core-principles {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(300px, 1fr));
+            gap: 2rem;
+            margin-top: 2rem;
+        }
+
+        .principle-demo {
+            background: white;
+            padding: 2rem;
+            border-radius: 8px;
+            box-shadow: 0 4px 12px rgba(0,0,0,0.1);
+        }
+
+        .principle-demo h3 {
+            color: #667eea;
+            margin-bottom: 1rem;
+            font-size: 1.2rem;
+        }
+
+        .demo-container {
+            background: #f8f9fa;
+            padding: 1.5rem;
+            border-radius: 4px;
+            margin: 1rem 0;
+            min-height: 200px;
+            position: relative;
+        }
+
+        /* 代码模式 */
+        .code-patterns {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(400px, 1fr));
+            gap: 2rem;
+            margin-top: 2rem;
+        }
+
+        .code-pattern {
+            background: white;
+            padding: 2rem;
+            border-radius: 8px;
+            box-shadow: 0 4px 12px rgba(0,0,0,0.1);
+        }
+
+        .code-pattern h3 {
+            color: #667eea;
+            margin-bottom: 1rem;
+            font-size: 1.2rem;
+        }
+
+        .code-example {
+            background: #2d2d2d;
+            color: #f8f8f2;
+            padding: 1rem;
+            border-radius: 4px;
+            overflow-x: auto;
+            margin: 1rem 0;
+        }
+
+        .code-example pre {
+            font-family: 'Consolas', 'Monaco', 'Courier New', monospace;
+            font-size: 0.9rem;
+        }
+
+        /* 性能优化策略 */
+        .performance-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(300px, 1fr));
+            gap: 2rem;
+            margin-top: 2rem;
+        }
+
+        .performance-card {
+            background: white;
+            padding: 2rem;
+            border-radius: 8px;
+            box-shadow: 0 4px 12px rgba(0,0,0,0.1);
+        }
+
+        .performance-card h3 {
+            color: #667eea;
+            margin-bottom: 1rem;
+            font-size: 1.2rem;
+        }
+
+        .performance-card .timeline {
+            background: #f8f9fa;
+            padding: 1rem;
+            border-radius: 4px;
+            margin: 1rem 0;
+            position: relative;
+            height: 150px;
+        }
+
+        /* 页脚 */
+        .footer {
+            background: #333;
+            color: white;
+            padding: 2rem 0;
+            text-align: center;
+        }
+
+        /* 动画效果 */
+        .fade-in {
+            opacity: 0;
+            transform: translateY(20px);
+            transition: all 0.6s ease;
+        }
+
+        .fade-in.visible {
+            opacity: 1;
+            transform: translateY(0);
+        }
+
+        /* 响应式设计 */
+        @media (max-width: 768px) {
+            .nav {
+                flex-direction: column;
+                gap: 0.5rem;
+            }
+
+            .hero-content h2 {
+                font-size: 2rem;
+            }
+
+            .section {
+                padding: 2rem 0;
+            }
+
+            .code-patterns {
+                grid-template-columns: 1fr;
+            }
+        }
+    </style>
+    <script src="https://cdn.jsdelivr.net/npm/framer-motion@11/dist/framer-motion.min.js"></script>
+    <script src="https://d3js.org/d3.v7.min.js"></script>
+</head>
+<body>
+    <header class="header">
+        <div class="container">
+            <h1>Claude Code 原理与设计理念</h1>
+            <nav class="nav">
+                <a href="#design-principles">设计理念</a>
+                <a href="#core-principles">核心原理</a>
+                <a href="#code-patterns">代码模式</a>
+                <a href="#performance">性能优化</a>
+            </nav>
+        </div>
+    </header>
+
+    <main>
+        <!-- 英雄区 -->
+        <section class="hero">
+            <div class="container">
+                <div class="hero-content">
+                    <h2>深入理解 Claude Code</h2>
+                    <p>通过交互式可视化，探索工业级 AI 编码助手的设计理念和核心原理</p>
+                    <a href="#design-principles" class="btn">开始探索</a>
+                </div>
+            </div>
+        </section>
+
+        <!-- 设计理念 -->
+        <section id="design-principles" class="section">
+            <div class="container">
+                <h2>设计理念可视化</h2>
+                <p>Claude Code 的核心设计原则，指导系统架构和代码实现</p>
+                
+                <div class="principles-grid">
+                    <div class="principle-card fade-in">
+                        <h3>性能优先</h3>
+                        <ul>
+                            <li>快速路径优化</li>
+                            <li>并行初始化</li>
+                            <li>按需加载</li>
+                            <li>自动压缩</li>
+                        </ul>
+                    </div>
+                    
+                    <div class="principle-card fade-in">
+                        <h3>可扩展性</h3>
+                        <ul>
+                            <li>插件架构</li>
+                            <li>工具接口</li>
+                            <li>MCP 集成</li>
+                            <li>多提供商支持</li>
+                        </ul>
+                    </div>
+                    
+                    <div class="principle-card fade-in">
+                        <h3>用户体验</h3>
+                        <ul>
+                            <li>实时流式响应</li>
+                            <li>终端 UI 交互</li>
+                            <li>权限透明度</li>
+                            <li>错误处理</li>
+                        </ul>
+                    </div>
+                    
+                    <div class="principle-card fade-in">
+                        <h3>安全性</h3>
+                        <ul>
+                            <li>权限验证</li>
+                            <li>沙箱执行</li>
+                            <li>输入验证</li>
+                            <li>安全默认值</li>
+                        </ul>
+                    </div>
+                </div>
+            </div>
+        </section>
+
+        <!-- 核心原理 -->
+        <section id="core-principles" class="section">
+            <div class="container">
+                <h2>核心原理演示</h2>
+                <p>Claude Code 的核心工作原理，通过动态演示帮助理解</p>
+                
+                <div class="core-principles">
+                    <div class="principle-demo fade-in">
+                        <h3>查询循环</h3>
+                        <p>异步生成器模式、流式处理、自动压缩、工具调用循环</p>
+                        <div class="demo-container" id="query-loop-demo">
+                            <!-- 查询循环动画将在这里生成 -->
+                        </div>
+                    </div>
+                    
+                    <div class="principle-demo fade-in">
+                        <h3>工具系统</h3>
+                        <p>统一接口、权限验证、插件架构、动态注册</p>
+                        <div class="demo-container" id="tool-system-demo">
+                            <!-- 工具系统动画将在这里生成 -->
+                        </div>
+                    </div>
+                    
+                    <div class="principle-demo fade-in">
+                        <h3>状态管理</h3>
+                        <p>极简 Store、订阅机制、状态选择器、性能优化</p>
+                        <div class="demo-container" id="state-management-demo">
+                            <!-- 状态管理动画将在这里生成 -->
+                        </div>
+                    </div>
+                    
+                    <div class="principle-demo fade-in">
+                        <h3>API 通信</h3>
+                        <p>多提供商支持、流式响应、错误处理、高级特性</p>
+                        <div class="demo-container" id="api-communication-demo">
+                            <!-- API 通信动画将在这里生成 -->
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </section>
+
+        <!-- 代码设计模式 -->
+        <section id="code-patterns" class="section">
+            <div class="container">
+                <h2>代码设计模式</h2>
+                <p>Claude Code 中使用的核心代码设计模式，展示系统的技术实现</p>
+                
+                <div class="code-patterns">
+                    <div class="code-pattern fade-in">
+                        <h3>Async Generator 模式</h3>
+                        <div class="code-example">
+                            <pre><code>async function* queryLoop(params) {
+  while (true) {
+    // 消息处理
+    // API 调用
+    for await (const event of callModel(messages)) {
+      yield event;
+    }
+    // 工具执行
+    if (stopReason !== 'tool_use') break;
+  }
+}</code></pre>
+                        </div>
+                        <p>用于流式处理和状态机管理</p>
+                    </div>
+                    
+                    <div class="code-pattern fade-in">
+                        <h3>插件架构</h3>
+                        <div class="code-example">
+                            <pre><code>export function buildTool(def) {
+  return {
+    ...TOOL_DEFAULTS,
+    userFacingName: () => def.name,
+    ...def,
+  };
+}</code></pre>
+                        </div>
+                        <p>统一工具接口和动态注册</p>
+                    </div>
+                    
+                    <div class="code-pattern fade-in">
+                        <h3>状态管理</h3>
+                        <div class="code-example">
+                            <pre><code>export function createStore(initialState) {
+  let state = initialState;
+  const listeners = new Set();
+  return {
+    getState: () => state,
+    setState: (updater) => {
+      const next = updater(state);
+      if (!Object.is(next, state)) {
+        state = next;
+        listeners.forEach(l => l());
+      }
+    },
+    subscribe: (listener) => {
+      listeners.add(listener);
+      return () => listeners.delete(listener);
+    }
+  };
+}</code></pre>
+                        </div>
+                        <p>极简 Store 和订阅机制</p>
+                    </div>
+                    
+                    <div class="code-pattern fade-in">
+                        <h3>工厂模式</h3>
+                        <div class="code-example">
+                            <pre><code>export function createModelProvider(config) {
+  switch (config.provider) {
+    case 'anthropic':
+      return new AnthropicProvider(config);
+    case 'openai':
+      return new OpenAIProvider(config);
+    default:
+      throw new Error('Unknown provider');
+  }
+}</code></pre>
+                        </div>
+                        <p>工具创建、提供商适配、配置管理</p>
+                    </div>
+                </div>
+            </div>
+        </section>
+
+        <!-- 性能优化策略 -->
+        <section id="performance" class="section">
+            <div class="container">
+                <h2>性能优化策略</h2>
+                <p>Claude Code 的性能优化技术，通过可视化展示帮助理解</p>
+                
+                <div class="performance-grid">
+                    <div class="performance-card fade-in">
+                        <h3>快速路径优化</h3>
+                        <p>零模块加载的命令处理流程</p>
+                        <div class="timeline" id="fast-path-timeline">
+                            <!-- 快速路径时间线将在这里生成 -->
+                        </div>
+                    </div>
+                    
+                    <div class="performance-card fade-in">
+                        <h3>并行初始化</h3>
+                        <p>多模块并行加载的时间线</p>
+                        <div class="timeline" id="parallel-init-timeline">
+                            <!-- 并行初始化时间线将在这里生成 -->
+                        </div>
+                    </div>
+                    
+                    <div class="performance-card fade-in">
+                        <h3>自动压缩</h3>
+                        <p>上下文管理和内存优化</p>
+                        <div class="timeline" id="auto-compression-timeline">
+                            <!-- 自动压缩时间线将在这里生成 -->
+                        </div>
+                    </div>
+                    
+                    <div class="performance-card fade-in">
+                        <h3>按需加载</h3>
+                        <p>模块懒加载的性能分析</p>
+                        <div class="timeline" id="lazy-loading-timeline">
+                            <!-- 按需加载时间线将在这里生成 -->
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </section>
+    </main>
+
+    <footer class="footer">
+        <div class="container">
+            <p>Claude Code 原理与设计理念可视化学习模块 | 基于真实项目架构</p>
+        </div>
+    </footer>
+
+    <script>
+        // 滚动动画
+        function handleScroll() {
+            const elements = document.querySelectorAll('.fade-in');
+            elements.forEach(element => {
+                const elementTop = element.getBoundingClientRect().top;
+                const windowHeight = window.innerHeight;
+                if (elementTop < windowHeight - 100) {
+                    element.classList.add('visible');
+                }
+            });
+        }
+
+        window.addEventListener('scroll', handleScroll);
+        handleScroll(); // 初始检查
+
+        // 查询循环演示
+        function initQueryLoopDemo() {
+            const container = document.getElementById('query-loop-demo');
+            if (!container) return;
+
+            const steps = [
+                { text: '用户输入', color: '#667eea' },
+                { text: '消息预处理', color: '#764ba2' },
+                { text: '自动压缩', color: '#f093fb' },
+                { text: 'API 调用', color: '#4facfe' },
+                { text: '工具执行', color: '#43e97b' },
+                { text: '助手响应', color: '#fa709a' }
+            ];
+
+            steps.forEach((step, index) => {
+                const stepElement = document.createElement('div');
+                stepElement.style.position = 'absolute';
+                stepElement.style.top = `${20 + index * 30}px`;
+                stepElement.style.left = '20px';
+                stepElement.style.padding = '8px 16px';
+                stepElement.style.backgroundColor = step.color;
+                stepElement.style.color = 'white';
+                stepElement.style.borderRadius = '4px';
+                stepElement.style.fontSize = '12px';
+                stepElement.style.opacity = '0.7';
+                stepElement.textContent = step.text;
+                container.appendChild(stepElement);
+
+                // 动画效果
+                setTimeout(() => {
+                    stepElement.style.opacity = '1';
+                    stepElement.style.transform = 'translateX(10px)';
+                    stepElement.style.transition = 'all 0.5s ease';
+                }, index * 500);
+            });
+        }
+
+        // 工具系统演示
+        function initToolSystemDemo() {
+            const container = document.getElementById('tool-system-demo');
+            if (!container) return;
+
+            const tools = [
+                { name: 'FileEdit', color: '#667eea' },
+                { name: 'Search', color: '#764ba2' },
+                { name: 'Shell', color: '#f093fb' },
+                { name: 'Git', color: '#4facfe' }
+            ];
+
+            tools.forEach((tool, index) => {
+                const toolElement = document.createElement('div');
+                toolElement.style.position = 'absolute';
+                toolElement.style.top = '20px';
+                toolElement.style.left = `${20 + index * 100}px`;
+                toolElement.style.padding = '8px 16px';
+                toolElement.style.backgroundColor = tool.color;
+                toolElement.style.color = 'white';
+                toolElement.style.borderRadius = '4px';
+                toolElement.style.fontSize = '12px';
+                toolElement.textContent = tool.name;
+                container.appendChild(toolElement);
+
+                // 动画效果
+                setTimeout(() => {
+                    toolElement.style.transform = 'translateY(10px)';
+                    toolElement.style.transition = 'all 0.5s ease';
+                }, index * 300);
+            });
+        }
+
+        // 状态管理演示
+        function initStateManagementDemo() {
+            const container = document.getElementById('state-management-demo');
+            if (!container) return;
+
+            const stateElements = [
+                { name: 'messages', value: '[]' },
+                { name: 'tools', value: '[]' },
+                { name: 'settings', value: '{}' },
+                { name: 'ui', value: '{...}' }
+            ];
+
+            stateElements.forEach((state, index) => {
+                const stateElement = document.createElement('div');
+                stateElement.style.position = 'absolute';
+                stateElement.style.top = `${20 + index * 40}px`;
+                stateElement.style.left = '20px';
+                stateElement.style.padding = '8px 16px';
+                stateElement.style.backgroundColor = '#667eea';
+                stateElement.style.color = 'white';
+                stateElement.style.borderRadius = '4px';
+                stateElement.style.fontSize = '12px';
+                stateElement.textContent = `${state.name}: ${state.value}`;
+                container.appendChild(stateElement);
+            });
+        }
+
+        // API 通信演示
+        function initApiCommunicationDemo() {
+            const container = document.getElementById('api-communication-demo');
+            if (!container) return;
+
+            const providers = [
+                { name: 'Anthropic', color: '#667eea' },
+                { name: 'OpenAI', color: '#764ba2' },
+                { name: 'Azure', color: '#f093fb' }
+            ];
+
+            providers.forEach((provider, index) => {
+                const providerElement = document.createElement('div');
+                providerElement.style.position = 'absolute';
+                providerElement.style.top = '20px';
+                providerElement.style.left = `${20 + index * 120}px`;
+                providerElement.style.padding = '8px 16px';
+                providerElement.style.backgroundColor = provider.color;
+                providerElement.style.color = 'white';
+                providerElement.style.borderRadius = '4px';
+                providerElement.style.fontSize = '12px';
+                providerElement.textContent = provider.name;
+                container.appendChild(providerElement);
+            });
+        }
+
+        // 性能优化时间线
+        function initPerformanceTimelines() {
+            // 快速路径时间线
+            const fastPathTimeline = document.getElementById('fast-path-timeline');
+            if (fastPathTimeline) {
+                createTimeline(fastPathTimeline, [
+                    { name: '命令解析', duration: 10 },
+                    { name: '快速路径', duration: 5 },
+                    { name: '执行完成', duration: 5 }
+                ]);
+            }
+
+            // 并行初始化时间线
+            const parallelInitTimeline = document.getElementById('parallel-init-timeline');
+            if (parallelInitTimeline) {
+                createTimeline(parallelInitTimeline, [
+                    { name: '模块 A', duration: 20 },
+                    { name: '模块 B', duration: 15 },
+                    { name: '模块 C', duration: 25 }
+                ], true);
+            }
+
+            // 自动压缩时间线
+            const autoCompressionTimeline = document.getElementById('auto-compression-timeline');
+            if (autoCompressionTimeline) {
+                createTimeline(autoCompressionTimeline, [
+                    { name: '上下文收集', duration: 10 },
+                    { name: '压缩处理', duration: 15 },
+                    { name: '内存优化', duration: 5 }
+                ]);
+            }
+
+            // 按需加载时间线
+            const lazyLoadingTimeline = document.getElementById('lazy-loading-timeline');
+            if (lazyLoadingTimeline) {
+                createTimeline(lazyLoadingTimeline, [
+                    { name: '初始加载', duration: 10 },
+                    { name: '按需加载', duration: 15 },
+                    { name: '使用完成', duration: 5 }
+                ]);
+            }
+        }
+
+        function createTimeline(container, events, parallel = false) {
+            const timelineHeight = 100;
+            const timelineWidth = 250;
+            const startY = 20;
+
+            events.forEach((event, index) => {
+                const eventElement = document.createElement('div');
+                eventElement.style.position = 'absolute';
+                eventElement.style.left = '20px';
+                eventElement.style.width = `${event.duration * 10}px`;
+                eventElement.style.height = '20px';
+                eventElement.style.backgroundColor = `hsl(${index * 60}, 70%, 60%)`;
+                eventElement.style.borderRadius = '4px';
+                eventElement.style.top = parallel ? `${startY}px` : `${startY + index * 25}px`;
+                eventElement.style.opacity = '0.7';
+                container.appendChild(eventElement);
+
+                const labelElement = document.createElement('div');
+                labelElement.style.position = 'absolute';
+                labelElement.style.left = '20px';
+                labelElement.style.top = parallel ? `${startY + 25}px` : `${startY + index * 25 + 25}px`;
+                labelElement.style.fontSize = '10px';
+                labelElement.style.color = '#666';
+                labelElement.textContent = event.name;
+                container.appendChild(labelElement);
+            });
+        }
+
+        // 初始化所有演示
+        window.addEventListener('load', () => {
+            initQueryLoopDemo();
+            initToolSystemDemo();
+            initStateManagementDemo();
+            initApiCommunicationDemo();
+            initPerformanceTimelines();
+        });
+    </script>
+</body>
+</html>

@@ -1,0 +1,411 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Claude Code 可视化学习</title>
+    <link rel="stylesheet" href="styles.css">
+    <script src="https://cdn.jsdelivr.net/npm/framer-motion@11/dist/framer-motion.min.js"></script>
+</head>
+<body>
+    <header class="header">
+        <div class="container">
+            <h1>Claude Code 可视化学习</h1>
+            <nav class="nav">
+                <a href="#architecture">架构概览</a>
+                <a href="#query-flow">查询流程</a>
+                <a href="#tool-system">工具系统</a>
+                <a href="#design-principles">设计理念</a>
+                <a href="#code-patterns">代码模式</a>
+            </nav>
+        </div>
+    </header>
+
+    <main class="main">
+        <!-- 英雄区 -->
+        <section class="hero">
+            <div class="container">
+                <div class="hero-content">
+                    <h2>Claude Code 原理与设计</h2>
+                    <p>一个工业级 AI 编码助手的内部工作原理</p>
+                    <button class="btn" onclick="scrollToSection('architecture')">开始探索</button>
+                </div>
+                <div class="hero-visual">
+                    <div class="architecture-preview">
+                        <div class="component entry-system">入口系统</div>
+                        <div class="component query-engine">查询引擎</div>
+                        <div class="component tool-system">工具系统</div>
+                        <div class="component ui-layer">终端 UI</div>
+                        <div class="component state-management">状态管理</div>
+                        <div class="component api-layer">API 通信</div>
+                    </div>
+                </div>
+            </div>
+        </section>
+
+        <!-- 架构概览 -->
+        <section id="architecture" class="section">
+            <div class="container">
+                <h2>架构概览</h2>
+                <p>Claude Code 采用模块化、可扩展的架构设计，支持多种部署环境和用例。</p>
+                
+                <div class="architecture-diagram">
+                    <div class="architecture-container">
+                        <!-- 入口系统 -->
+                        <div class="architecture-component entry-system" data-detail="entry-system">
+                            <h3>入口系统</h3>
+                            <p>快速路径优化，零模块加载的命令处理</p>
+                            <div class="component-detail">
+                                <h4>核心文件</h4>
+                                <ul>
+                                    <li><a href="file:///workspace/src/entrypoints/cli.tsx">cli.tsx</a></li>
+                                    <li><a href="file:///workspace/src/main.tsx">main.tsx</a></li>
+                                    <li><a href="file:///workspace/src/setup.ts">setup.ts</a></li>
+                                </ul>
+                                <h4>设计理念</h4>
+                                <ul>
+                                    <li>快速路径优化</li>
+                                    <li>并行初始化</li>
+                                    <li>Feature Flag 系统</li>
+                                    <li>命令路由</li>
+                                </ul>
+                            </div>
+                        </div>
+
+                        <!-- 查询引擎 -->
+                        <div class="architecture-component query-engine" data-detail="query-engine">
+                            <h3>查询引擎</h3>
+                            <p>流式处理，自动压缩，工具调用循环</p>
+                            <div class="component-detail">
+                                <h4>核心文件</h4>
+                                <ul>
+                                    <li><a href="file:///workspace/src/query.ts">query.ts</a></li>
+                                    <li><a href="file:///workspace/src/QueryEngine.ts">QueryEngine.ts</a></li>
+                                </ul>
+                                <h4>设计理念</h4>
+                                <ul>
+                                    <li>Async Generator 模式</li>
+                                    <li>流式处理</li>
+                                    <li>自动压缩</li>
+                                    <li>工具调用循环</li>
+                                </ul>
+                            </div>
+                        </div>
+
+                        <!-- 工具系统 -->
+                        <div class="architecture-component tool-system" data-detail="tool-system">
+                            <h3>工具系统</h3>
+                            <p>插件架构，权限验证，统一接口</p>
+                            <div class="component-detail">
+                                <h4>核心文件</h4>
+                                <ul>
+                                    <li><a href="file:///workspace/src/Tool.ts">Tool.ts</a></li>
+                                    <li><a href="file:///workspace/src/tools.ts">tools.ts</a></li>
+                                </ul>
+                                <h4>设计理念</h4>
+                                <ul>
+                                    <li>统一接口</li>
+                                    <li>权限验证</li>
+                                    <li>插件架构</li>
+                                    <li>动态注册</li>
+                                </ul>
+                            </div>
+                        </div>
+
+                        <!-- 终端 UI -->
+                        <div class="architecture-component ui-layer" data-detail="ui-layer">
+                            <h3>终端 UI</h3>
+                            <p>React + Ink，实时渲染，键盘交互</p>
+                            <div class="component-detail">
+                                <h4>核心文件</h4>
+                                <ul>
+                                    <li><a href="file:///workspace/src/ink.ts">ink.ts</a></li>
+                                    <li><a href="file:///workspace/src/screens/REPL.tsx">REPL.tsx</a></li>
+                                    <li><a href="file:///workspace/src/components/App.tsx">App.tsx</a></li>
+                                </ul>
+                                <h4>设计理念</h4>
+                                <ul>
+                                    <li>React 组件</li>
+                                    <li>实时渲染</li>
+                                    <li>键盘交互</li>
+                                    <li>主题支持</li>
+                                </ul>
+                            </div>
+                        </div>
+
+                        <!-- 状态管理 -->
+                        <div class="architecture-component state-management" data-detail="state-management">
+                            <h3>状态管理</h3>
+                            <p>极简 Store，订阅机制，性能优化</p>
+                            <div class="component-detail">
+                                <h4>核心文件</h4>
+                                <ul>
+                                    <li><a href="file:///workspace/src/state/store.ts">store.ts</a></li>
+                                    <li><a href="file:///workspace/src/state/AppState.tsx">AppState.tsx</a></li>
+                                </ul>
+                                <h4>设计理念</h4>
+                                <ul>
+                                    <li>极简 Store</li>
+                                    <li>订阅机制</li>
+                                    <li>状态选择器</li>
+                                    <li>性能优化</li>
+                                </ul>
+                            </div>
+                        </div>
+
+                        <!-- API 通信 -->
+                        <div class="architecture-component api-layer" data-detail="api-layer">
+                            <h3>API 通信</h3>
+                            <p>多提供商支持，流式响应，错误处理</p>
+                            <div class="component-detail">
+                                <h4>核心文件</h4>
+                                <ul>
+                                    <li><a href="file:///workspace/src/services/api/claude.ts">claude.ts</a></li>
+                                    <li><a href="file:///workspace/src/utils/model/providers.ts">providers.ts</a></li>
+                                </ul>
+                                <h4>设计理念</h4>
+                                <ul>
+                                    <li>多提供商支持</li>
+                                    <li>流式响应</li>
+                                    <li>错误处理</li>
+                                    <li>高级特性</li>
+                                </ul>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </section>
+
+        <!-- 查询流程 -->
+        <section id="query-flow" class="section">
+            <div class="container">
+                <h2>查询流程</h2>
+                <p>Claude Code 的核心查询循环流程，展示了从用户输入到响应的完整过程。</p>
+                
+                <div class="flow-diagram">
+                    <div class="flow-steps">
+                        <div class="flow-step active" data-step="1">
+                            <div class="step-number">1</div>
+                            <h3>消息预处理</h3>
+                            <p>工具结果预算，微压缩，消息规范化</p>
+                        </div>
+                        <div class="flow-step" data-step="2">
+                            <div class="step-number">2</div>
+                            <h3>自动压缩</h3>
+                            <p>上下文管理，内存优化，消息压缩</p>
+                        </div>
+                        <div class="flow-step" data-step="3">
+                            <div class="step-number">3</div>
+                            <h3>API 调用</h3>
+                            <p>流式请求，实时响应，错误处理</p>
+                        </div>
+                        <div class="flow-step" data-step="4">
+                            <div class="step-number">4</div>
+                            <h3>工具执行</h3>
+                            <p>权限验证，工具调用，结果处理</p>
+                        </div>
+                        <div class="flow-step" data-step="5">
+                            <div class="step-number">5</div>
+                            <h3>循环继续</h3>
+                            <p>工具调用或对话结束</p>
+                        </div>
+                    </div>
+                    
+                    <div class="flow-animation">
+                        <div class="animation-container">
+                            <div class="message-box user-message">用户输入</div>
+                            <div class="arrow"></div>
+                            <div class="message-box system-message">系统处理</div>
+                            <div class="arrow"></div>
+                            <div class="message-box api-message">API 调用</div>
+                            <div class="arrow"></div>
+                            <div class="message-box tool-message">工具执行</div>
+                            <div class="arrow"></div>
+                            <div class="message-box assistant-message">助手响应</div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </section>
+
+        <!-- 工具系统 -->
+        <section id="tool-system" class="section">
+            <div class="container">
+                <h2>工具系统</h2>
+                <p>Claude Code 的工具系统采用插件架构，支持动态注册和权限验证。</p>
+                
+                <div class="tool-system-diagram">
+                    <div class="tool-system-container">
+                        <div class="tool-layer">
+                            <h3>工具定义</h3>
+                            <div class="tool-definition">
+                                <pre><code>export const FileEditTool = buildTool({
+  name: 'Edit',
+  inputSchema: editInputSchema,
+  async call(input, context) {
+    // 执行逻辑
+  },
+  renderToolResultMessage(output) {
+    // 渲染结果
+  }
+});</code></pre>
+                            </div>
+                        </div>
+                        
+                        <div class="tool-layer">
+                            <h3>工具注册</h3>
+                            <div class="tool-registration">
+                                <pre><code>export function getTools(permissionContext) {
+  const tools = getAllBaseTools();
+  return filterToolsByDenyRules(tools, permissionContext);
+}</code></pre>
+                            </div>
+                        </div>
+                        
+                        <div class="tool-layer">
+                            <h3>工具执行</h3>
+                            <div class="tool-execution">
+                                <pre><code>async function runTools(toolUses, context) {
+  const results = [];
+  for (const toolUse of toolUses) {
+    const tool = findToolByName(tools, toolUse.name);
+    const result = await tool.call(toolUse.input, context);
+    results.push(result);
+  }
+  return results;
+}</code></pre>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </section>
+
+        <!-- 设计理念 -->
+        <section id="design-principles" class="section">
+            <div class="container">
+                <h2>设计理念</h2>
+                <p>Claude Code 的核心设计原则，指导系统架构和代码实现。</p>
+                
+                <div class="principles-grid">
+                    <div class="principle-card">
+                        <h3>性能优先</h3>
+                        <ul>
+                            <li>快速路径优化</li>
+                            <li>并行初始化</li>
+                            <li>按需加载</li>
+                            <li>自动压缩</li>
+                        </ul>
+                    </div>
+                    
+                    <div class="principle-card">
+                        <h3>可扩展性</h3>
+                        <ul>
+                            <li>插件架构</li>
+                            <li>工具接口</li>
+                            <li>MCP 集成</li>
+                            <li>多提供商支持</li>
+                        </ul>
+                    </div>
+                    
+                    <div class="principle-card">
+                        <h3>用户体验</h3>
+                        <ul>
+                            <li>实时流式响应</li>
+                            <li>终端 UI 交互</li>
+                            <li>权限透明度</li>
+                            <li>错误处理</li>
+                        </ul>
+                    </div>
+                    
+                    <div class="principle-card">
+                        <h3>安全性</h3>
+                        <ul>
+                            <li>权限验证</li>
+                            <li>沙箱执行</li>
+                            <li>输入验证</li>
+                            <li>安全默认值</li>
+                        </ul>
+                    </div>
+                </div>
+            </div>
+        </section>
+
+        <!-- 代码模式 -->
+        <section id="code-patterns" class="section">
+            <div class="container">
+                <h2>代码设计模式</h2>
+                <p>Claude Code 中使用的核心代码设计模式，展示了系统的技术实现。</p>
+                
+                <div class="code-patterns">
+                    <div class="code-pattern">
+                        <h3>Async Generator 模式</h3>
+                        <div class="code-example">
+                            <pre><code>async function* queryLoop(params) {
+  while (true) {
+    // 消息处理
+    // API 调用
+    for await (const event of callModel(messages)) {
+      yield event;
+    }
+    // 工具执行
+    if (stopReason !== 'tool_use') break;
+  }
+}</code></pre>
+                        </div>
+                        <p>用于流式处理和状态机管理</p>
+                    </div>
+                    
+                    <div class="code-pattern">
+                        <h3>插件架构</h3>
+                        <div class="code-example">
+                            <pre><code>export function buildTool(def) {
+  return {
+    ...TOOL_DEFAULTS,
+    userFacingName: () => def.name,
+    ...def,
+  };
+}</code></pre>
+                        </div>
+                        <p>统一工具接口和动态注册</p>
+                    </div>
+                    
+                    <div class="code-pattern">
+                        <h3>状态管理</h3>
+                        <div class="code-example">
+                            <pre><code>export function createStore(initialState) {
+  let state = initialState;
+  const listeners = new Set();
+  return {
+    getState: () => state,
+    setState: (updater) => {
+      const next = updater(state);
+      if (!Object.is(next, state)) {
+        state = next;
+        listeners.forEach(l => l());
+      }
+    },
+    subscribe: (listener) => {
+      listeners.add(listener);
+      return () => listeners.delete(listener);
+    }
+  };
+}</code></pre>
+                        </div>
+                        <p>极简 Store 和订阅机制</p>
+                    </div>
+                </div>
+            </div>
+        </section>
+    </main>
+
+    <footer class="footer">
+        <div class="container">
+            <p>Claude Code 可视化学习模块 | 基于真实项目架构</p>
+        </div>
+    </footer>
+
+    <script src="script.js"></script>
+</body>
+</html>
